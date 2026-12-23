@@ -1,1 +1,39 @@
-const CACHE="unishoping-buyer-v3";const FILES=["./","./index.html","./home.html","./orders.html","./account.html","./cart.html","./notifications.html","./manifest.json","./assets/icon-192.png","./assets/icon-512.png"];self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(a=>Promise.all(a.filter(x=>x!==CACHE).map(x=>caches.delete(x))))));self.addEventListener("fetch",e=>{if(e.request.method==="GET")e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request)));});
+const CACHE="unishoping-buyer-v4";
+const FILES=["./","./index.html","./home.html","./orders.html","./account.html","./cart.html","./notifications.html","./manifest.json","./assets/icon-192.png","./assets/icon-512.png"];
+
+self.addEventListener("install",event=>{
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
+});
+
+self.addEventListener("activate",event=>{
+  event.waitUntil(
+    caches.keys()
+      .then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key))))
+      .then(()=>self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch",event=>{
+  if(event.request.method!=="GET") return;
+  const url=new URL(event.request.url);
+  const isPage=event.request.mode==="navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
+  if(isPage){
+    event.respondWith(
+      fetch(event.request).then(response=>{
+        if(response.ok){
+          const copy=response.clone();
+          caches.open(CACHE).then(cache=>cache.put(event.request,copy));
+        }
+        return response;
+      }).catch(()=>caches.match(event.request).then(cached=>cached||caches.match("./index.html")))
+    );
+  }else{
+    event.respondWith(
+      caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{
+        if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy));}
+        return response;
+      }))
+    );
+  }
+});
