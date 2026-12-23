@@ -18,3 +18,8 @@ drop policy if exists "Read own orders" on public.orders;create policy "Read own
 drop policy if exists "Read own notifications" on public.notifications;create policy "Read own notifications" on public.notifications for select to authenticated using(user_id=auth.uid());
 drop policy if exists "Mark own notifications read" on public.notifications;create policy "Mark own notifications read" on public.notifications for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid());
 -- No browser insert policy for orders. A secure server-side payment webhook/Edge Function must create orders after payment verification.
+
+
+-- Buyer Terms acceptance tracking (required by the Buyer app).
+alter table public.customer_profiles add column if not exists terms_version text;
+alter table public.customer_profiles add column if not exists terms_accepted_at timestamptz;
