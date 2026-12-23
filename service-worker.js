@@ -1,4 +1,4 @@
-const CACHE="unishoping-buyer-v6";
+const CACHE="unishoping-buyer-v7";
 const FILES=["./","./index.html","./home.html","./orders.html","./account.html","./cart.html","./notifications.html","./manifest.json","./assets/icon-192.png","./assets/icon-512.png"];
 self.addEventListener("install",event=>{self.skipWaiting();event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)))});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
