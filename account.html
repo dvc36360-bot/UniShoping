@@ -27,7 +27,7 @@ $("chooseAvatar").disabled=true;toast("Uploading profile photo…");const ext=fi
 const up=await db.storage.from("unishoping-assets").upload(path,file,{upsert:true,contentType:file.type});if(up.error){toast("Upload failed. Check the avatar storage policy in Supabase.");$("chooseAvatar").disabled=false;return}
 const url=db.storage.from("unishoping-assets").getPublicUrl(path).data.publicUrl+"?v="+Date.now();const saved=await db.auth.updateUser({data:{avatar_url:url}});if(saved.error)toast(saved.error.message);else{setAvatar(url);toast("Profile photo updated.")}$("chooseAvatar").disabled=false};
 $("logout").onclick=async()=>{await db.auth.signOut();location.href="index.html"};
-init();
+init().then(()=>{if(!currentUser)return;const live=db.channel("buyer-profile-"+currentUser.id).on("postgres_changes",{event:"*",schema:"public",table:"customer_profiles",filter:"id=eq."+currentUser.id},async()=>{const p=await db.from("customer_profiles").select("full_name,phone").eq("id",currentUser.id).maybeSingle();if(p.data){if(document.activeElement!==$("fullName"))$("fullName").value=p.data.full_name||"";if(document.activeElement!==$("phone"))$("phone").value=p.data.phone||"";$("displayName").textContent=p.data.full_name||"Customer"}}).subscribe(status=>{if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Profile realtime:",status)});window.addEventListener("beforeunload",()=>db.removeChannel(live),{once:true})});
 
 async function buyerTermsGate(user){
  const version="buyer-v1";
