@@ -12,7 +12,7 @@ main{max-width:900px;margin:auto;padding:24px 16px 40px}.eyebrow{font-size:10px;
 <nav class="nav"><a href="home.html"><span>⌂</span>Home</a><a href="orders.html"><span>▤</span>Orders</a><a class="active" href="account.html"><span>◉</span>Account</a><a href="cart.html"><span>🛒</span>Cart</a><a href="notifications.html"><span>♧</span>Notifications</a></nav><div id="toast" class="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://puzztwyxohsihydgklym.supabase.co",SUPABASE_PUBLISHABLE_KEY="sb_publishable_oJZbEHtcsey2cK7ZdNWwhQ_yhO17Btm";
-const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY),$=id=>document.getElementById(id);
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}),$=id=>document.getElementById(id);
 let currentUser=null;
 function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2500)}
 function setAvatar(url){if(url){$("avatar").src=url;$("headerProfile").innerHTML='<img src="'+url.replace(/"/g,"&quot;")+'" alt="Profile">'}}
