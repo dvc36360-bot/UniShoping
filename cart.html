@@ -65,6 +65,8 @@ $("pay").onclick=()=>toast("Online card checkout is not connected yet. No paymen
 
 async function buyerTermsGate(user){
  const version="buyer-v1";
+ const termsRolloutAt="2026-12-24T00:25:00+02:00";
+ if(!user.created_at || new Date(user.created_at)<new Date(termsRolloutAt))return true;
  const check=await db.from("customer_profiles").select("terms_version").eq("id",user.id).maybeSingle();
  if(check.error){alert("Could not verify Buyer Terms. Please try again.");return false}
  if(check.data?.terms_version===version)return true;
