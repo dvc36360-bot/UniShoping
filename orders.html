@@ -58,5 +58,45 @@ function header(){return `<header class="top"><a class="brand" href="home.html">
 function requireAuth(user){if(!user){location.href="index.html?next="+encodeURIComponent(location.pathname.split("/").pop());return false}return true}
 
 
-(async()=>{let u=await getUser();if(!requireAuth(u))return;let r=await db.from("orders").select("id,status,payment_status,product_subtotal,created_at").eq("customer_id",u.id).order("created_at",{ascending:false}).limit(50);if(r.error){$("orders").innerHTML='<div class="empty">Orders are not available yet. Checkout must be connected before orders can be created.</div>';return}let a=r.data||[];$("orders").innerHTML=a.length?a.map(o=>`<article class="order-card"><div class="row"><strong>Order #${safe(String(o.id).slice(0,8))}</strong><span class="grow"></span><span class="fulfil">${safe(o.status||"Received")}</span></div><p class="muted">Payment: ${safe(o.payment_status||"Pending")}</p><div class="sumline"><span>Product total</span><strong>${money(o.product_subtotal)}</strong></div><p class="small">${o.created_at?new Date(o.created_at).toLocaleString():""}</p></article>`).join(""):'<div class="empty">You have no orders yet.</div>'})();
+(async()=>{let u=await getUser();if(!requireAuth(u))return;if(!(await buyerTermsGate(u)))return;let r=await db.from("orders").select("id,status,payment_status,product_subtotal,created_at").eq("customer_id",u.id).order("created_at",{ascending:false}).limit(50);if(r.error){$("orders").innerHTML='<div class="empty">Orders are not available yet. Checkout must be connected before orders can be created.</div>';return}let a=r.data||[];$("orders").innerHTML=a.length?a.map(o=>`<article class="order-card"><div class="row"><strong>Order #${safe(String(o.id).slice(0,8))}</strong><span class="grow"></span><span class="fulfil">${safe(o.status||"Received")}</span></div><p class="muted">Payment: ${safe(o.payment_status||"Pending")}</p><div class="sumline"><span>Product total</span><strong>${money(o.product_subtotal)}</strong></div><p class="small">${o.created_at?new Date(o.created_at).toLocaleString():""}</p></article>`).join(""):'<div class="empty">You have no orders yet.</div>'})();
+
+async function buyerTermsGate(user){
+ const version="buyer-v1";
+ const check=await db.from("customer_profiles").select("terms_version").eq("id",user.id).maybeSingle();
+ if(check.error){alert("Could not verify Buyer Terms. Please try again.");return false}
+ if(check.data?.terms_version===version)return true;
+ return await new Promise(resolve=>{
+  const overlay=document.createElement("div");
+  overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#21180fd9;display:flex;align-items:center;justify-content:center;padding:14px;font-family:Arial,sans-serif";
+  overlay.innerHTML=`<section style="background:#fffdf9;color:#292722;width:min(100%,560px);max-height:92vh;overflow:auto;border-radius:16px;padding:20px;box-shadow:0 15px 60px #0005">
+  <p style="color:#e87500;font-size:11px;font-weight:800;letter-spacing:1px;margin:0 0 7px">UNISHOPING BUYER AGREEMENT</p>
+  <h2 style="margin:0 0 10px;font-size:25px">Terms &amp; Conditions</h2>
+  <p style="font-size:13px;line-height:1.5;color:#625d55">Please read how buying on UniShoping works. You must agree before using your buyer account.</p>
+  <div style="font-size:13px;line-height:1.55">
+   <p><b>1. Marketplace:</b> UniShoping connects buyers with independent businesses and home businesses. Products are sold and supplied by the relevant seller. UniShoping does not own the listed products and cannot guarantee that every seller will accept an order.</p>
+   <p><b>2. Product payments:</b> Product prices are shown before checkout. Online card payments will be processed through the payment provider made available in the app. An order is only treated as paid after payment is successfully confirmed.</p>
+   <p><b>3. Delivery fees:</b> Delivery fees are separate from the online product payment. They are paid directly to the seller, not to UniShoping, by cash or card when the goods are delivered, as arranged with that seller. Check the delivery fee and arrangements with the seller before completing your purchase. Collection does not have a delivery fee.</p>
+   <p><b>4. Collection:</b> If collection is offered, you must arrange the collection details with the seller. Follow the seller's collection instructions and opening times.</p>
+   <p><b>5. Order updates and contact:</b> Check the <b>My Order Updates</b> page for progress. The seller may use the phone number you provide to contact you about that order, including confirmation, preparation, collection, delivery or delays. An order may be declined or cancelled where appropriate.</p>
+   <p><b>6. Personal information:</b> Relevant contact and delivery details may be shared with the seller handling your order, only as needed to fulfil it and communicate with you. Sellers must not use your details for unrelated marketing or share them without proper permission.</p>
+   <p><b>7. Products and sellers:</b> Sellers are responsible for their product information, prices, stock and fulfilment. Check product details before buying. Contact the seller about product questions or order issues.</p>
+   <p><b>8. Cancellations and refunds:</b> Cancellation, return and refund requests are handled under the applicable policies and legal requirements. A refund is not automatic in every situation. Report missing, damaged, incorrect or undelivered orders promptly.</p>
+   <p><b>9. Platform commission:</b> Any UniShoping seller commission is charged to the seller, not added as a separate 5% buyer fee.</p>
+   <p><b>10. Acceptance:</b> By selecting Agree, you confirm that you have read and accepted these Buyer Terms &amp; Conditions. If you select Disagree, you will be logged out and cannot use your buyer account until you accept.</p>
+  </div>
+  <div style="display:flex;gap:10px;position:sticky;bottom:-20px;background:#fffdf9;padding:12px 0 0">
+   <button id="buyerDisagree" style="flex:1;padding:13px;border:1px solid #ddd3c5;border-radius:9px;background:#fff;color:#51483d;font-weight:700">Disagree</button>
+   <button id="buyerAgree" style="flex:1;padding:13px;border:0;border-radius:9px;background:#f47700;color:#fff;font-weight:800">Agree</button>
+  </div></section>`;
+  document.body.appendChild(overlay);
+  overlay.querySelector("#buyerDisagree").onclick=async()=>{await db.auth.signOut();location.href="index.html";resolve(false)};
+  overlay.querySelector("#buyerAgree").onclick=async()=>{
+   const btn=overlay.querySelector("#buyerAgree");btn.disabled=true;btn.textContent="Saving…";
+   const saved=await db.from("customer_profiles").upsert({id:user.id,terms_version:version,terms_accepted_at:new Date().toISOString()},{onConflict:"id"});
+   if(saved.error){btn.disabled=false;btn.textContent="Agree";alert("Could not save your acceptance. Please try again.");return}
+   overlay.remove();resolve(true);
+  };
+ });
+}
+
 </script><script>if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(()=>{}));</script></body></html>
