@@ -44,7 +44,7 @@ h1,h2,h3{letter-spacing:-.45px}
 </style></head><body><header class="top"><a class="brand" href="home.html"><img class="brand-logo" src="assets/customer-logo.png" alt="UniShoping logo">Uni<b>Shoping</b></a><a class="profile" id="headerProfile" href="account.html" aria-label="My account">👤</a></header><main><p class="eyebrow">YOUR UPDATES</p><h1>Notifications</h1><p class="muted">In-app notifications about your account and orders. Customer push notifications are not enabled.</p><div id="alerts"><div class="empty">Loading notifications…</div></div></main><nav class="nav"><a class="" href="home.html"><span>⌂</span>Home</a><a class="" href="orders.html"><span>▤</span>Orders</a><a class="" href="account.html"><span>◉</span>Account</a><a class="" href="cart.html"><span>🛒</span>Cart</a><a class="active" href="notifications.html"><span>♧</span>Notifications</a></nav><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://puzztwyxohsihydgklym.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oJZbEHtcsey2cK7ZdNWwhQ_yhO17Btm";
-const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat("en-ZA",{style:"currency",currency:"ZAR"}).format(Number(n||0));
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const placeholder="https://placehold.co/500x500/fff0dd/f07800?text=UniShoping";
