@@ -152,3 +152,31 @@ create policy "Sellers delete own product images"
 --    seller_status = 'approved', is_active = true, and the approved details.
 -- 3) Update seller_applications.status to 'approved'.
 -- Never allow sellers to approve themselves or expose service_role keys in the browser.
+
+-- REVIEW / APPROVAL WORKFLOW (run manually from the trusted Supabase SQL Editor).
+-- First inspect applications:
+-- select id, owner_id, business_name, business_type, phone, location, description, status, created_at
+-- from public.seller_applications where status = 'pending' order by created_at;
+--
+-- To approve ONE reviewed application, replace the UUID below and run this block.
+-- Only a trusted platform administrator should approve sellers.
+-- do $
+-- declare target_owner uuid := 'REPLACE-WITH-SELLER-USER-UUID';
+-- declare application_row public.seller_applications%rowtype;
+-- begin
+--   select * into application_row
+--   from public.seller_applications
+--   where owner_id = target_owner and status = 'pending'
+--   for update;
+--   if not found then raise exception 'No pending seller application for this user'; end if;
+--   insert into public.businesses(owner_id, name, description, location, is_active, seller_status)
+--   values(application_row.owner_id, application_row.business_name,
+--          application_row.description, application_row.location, true, 'approved')
+--   on conflict (owner_id) where owner_id is not null
+--   do update set name = excluded.name, description = excluded.description,
+--                 location = excluded.location, is_active = true, seller_status = 'approved';
+--   update public.seller_applications
+--   set status = 'approved', review_note = null, updated_at = now()
+--   where owner_id = target_owner;
+-- end $;
+
