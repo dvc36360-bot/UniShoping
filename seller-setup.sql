@@ -32,6 +32,11 @@ create table if not exists public.seller_applications (
 create index if not exists seller_applications_status_idx
   on public.seller_applications(status, created_at desc);
 
+-- Explicit Data API privileges; row access remains controlled by RLS below.
+grant select, insert, update on public.seller_applications to authenticated;
+grant select on public.businesses to authenticated;
+grant select, insert, update, delete on public.products to authenticated;
+
 alter table public.seller_applications enable row level security;
 
 drop policy if exists "Sellers read own application" on public.seller_applications;
