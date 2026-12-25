@@ -1,7 +1,10 @@
 {
+  "id": "./",
   "name": "UniShoping Buyer",
   "short_name": "UniShoping",
+  "description": "Shop products from local businesses on UniShoping.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#fff8ed",
   "theme_color": "#ff7900",
