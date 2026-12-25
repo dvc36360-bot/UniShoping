@@ -16,7 +16,7 @@ create table if not exists public.marketplace_terms_acceptances (
   terms_version text not null,
   terms_text text not null,
   accepted_at timestamptz not null default now(),
-  unique (user_id, app_role)
+  unique (user_id, app_role, terms_version)
 );
 
 alter table public.marketplace_terms_acceptances enable row level security;
