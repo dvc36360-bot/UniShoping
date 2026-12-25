@@ -1,6 +1,8 @@
 {
+  "id": "./",
   "name": "UniShoping Seller Centre",
   "short_name": "UniShoping Seller",
+  "description": "Manage your UniShoping shop and product listings.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
