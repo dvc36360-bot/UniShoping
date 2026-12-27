@@ -76,16 +76,6 @@ body{background:var(--cream)!important;color:var(--ink)}
 input:focus,textarea:focus,select:focus{border-color:#0EB1D2!important;box-shadow:0 0 0 3px rgba(14,177,210,.14)!important}
 
 </style></head><body><header class="top"><a class="brand" href="home.html"><img class="brand-logo" src="assets/customer-logo.png" alt="UniShoping logo">Uni<b>Shoping</b></a><a class="profile" id="headerProfile" href="account.html" aria-label="My account">👤</a></header><main><p class="eyebrow">YOUR SHOPPING BAG</p><h1>Cart / Checkout</h1><p class="muted">Review your products and checkout on this page.</p><div id="items"><div class="empty">Loading cart…</div></div><div id="checkout" class="panel hidden"><div class="sumline"><span>Products subtotal</span><strong id="subtotal">R0.00</strong></div><div class="notice">Delivery fees are set by each business and are not included in the online product payment. If delivery is selected, pay the agreed delivery fee directly to the person delivering your order when it arrives.</div><h2>Checkout details</h2><form id="checkoutForm" class="form"><label>Full name<input id="name" required></label><label>Email address<input id="email" type="email" required></label><label>Phone number<input id="phone" type="tel" required></label><label>Delivery or collection instructions<textarea id="notes" rows="3" placeholder="Add a delivery address or collection instructions"></textarea></label><button class="btn full" type="button" id="pay">Checkout</button>
-<div id="testPaymentPanel" class="panel hidden" style="margin-top:14px">
- <h3>Add test payment method</h3>
- <p class="small">TEST MODE ONLY. Do not enter real card details. This demo saves only the cardholder name, test brand and last four test digits. No real payment is taken.</p>
- <form id="testPaymentForm" class="form">
-  <label>Cardholder name<input id="testHolder" autocomplete="off" maxlength="80" required></label>
-  <label>Test card brand<select id="testBrand" required><option value="VISA">Visa (test)</option><option value="MASTERCARD">Mastercard (test)</option></select></label>
-  <label>Last 4 test digits<input id="testLast4" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="4242" required></label>
-  <button class="btn full" type="submit">Save test payment method</button>
- </form>
-</div>
 <p id="testPaymentStatus" class="small" aria-live="polite"></p></form><div class="notice">TEST CHECKOUT: This creates a clearly marked test order only. It does not charge a card, reserve stock, or send a paid order to sellers. Real card payments will require a secure payment provider.</div></div></main><nav class="nav"><a class="" href="home.html"><span>⌂</span>Home</a><a class="" href="orders.html"><span>▤</span>Orders</a><a class="" href="account.html"><span>◉</span>Account</a><a class="active" href="cart.html"><span>🛒</span>Cart</a><a class="" href="notifications.html"><span>♧</span>Notifications</a></nav><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://puzztwyxohsihydgklym.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oJZbEHtcsey2cK7ZdNWwhQ_yhO17Btm";
@@ -114,11 +104,11 @@ async function loadTestPaymentMethod(){
  $("testPaymentStatus").textContent=savedTestMethod
   ? "Saved TEST method: "+savedTestMethod.brand+" ending "+savedTestMethod.last4
   : "No test payment method saved yet.";
- $("pay").textContent=savedTestMethod?"Create TEST order":"Add test payment method";
+ $("pay").textContent=savedTestMethod?"Create TEST order":"Add payment method in Settings";
  $("testPaymentPanel").classList.toggle("hidden",!!savedTestMethod);
 }
 $("pay").onclick=async()=>{
- if(!savedTestMethod){$("testPaymentPanel").classList.remove("hidden");$("testHolder").focus();return}
+ if(!savedTestMethod){location.href="account.html#payment-settings";return}
  const cart=readCart();
  if(!cart.length){toast("Your cart is empty.");return}
  if(cart.some(p=>p.available===false)){toast("Remove unavailable products before checkout.");return}
@@ -132,19 +122,7 @@ $("pay").onclick=async()=>{
  $("items").innerHTML='<div class="empty"><strong>Test order created!</strong><p>Order #'+safe(String(r.data).slice(0,8))+'</p><p>This was a test only. No card was charged and stock was not deducted.</p><a class="btn" href="orders.html">View orders</a></div>';
  $("checkout").classList.add("hidden");
 };
-$("testPaymentForm").onsubmit=async e=>{
- e.preventDefault();
- const holder=$("testHolder").value.trim(),brand=$("testBrand").value,last4=$("testLast4").value.trim();
- if(!holder||!/^[0-9]{4}$/.test(last4)){toast("Enter a name and exactly four test digits.");return}
- const submit=e.submitter; if(submit){submit.disabled=true;submit.textContent="Saving…"}
- const r=await db.from("buyer_test_payment_methods").insert({user_id:(await db.auth.getUser()).data.user.id,holder_name:holder,brand,last4}).select("id,holder_name,brand,last4").single();
- if(submit){submit.disabled=false;submit.textContent="Save test payment method"}
- if(r.error){toast("Could not save test method: "+r.error.message);return}
- savedTestMethod=r.data;
- $("testPaymentPanel").classList.add("hidden");
- await loadTestPaymentMethod();
- toast("Test payment method saved.");
-};
+
 
 async function refreshCartProducts(){let cart=readCart();if(!cart.length)return;const ids=cart.map(p=>p.id);const r=await db.from("products").select("id,name,brand,price,image_url,stock,is_active").in("id",ids);if(r.error)return;const live=new Map((r.data||[]).map(p=>[String(p.id),p]));cart=cart.map(p=>{const fresh=live.get(String(p.id));return fresh?{...p,...fresh,qty:p.qty,available:fresh.is_active!==false}:{...p,available:false}});writeCart(cart);render()}
 
