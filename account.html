@@ -76,7 +76,11 @@ async function loadBuyerTestMethod(){
  const r=await db.from("buyer_test_payment_methods").select("id,holder_name,brand,last4").order("created_at",{ascending:false}).limit(1).maybeSingle();
  if(r.error){box.innerHTML='<div class="grow"><strong>Could not load test method.</strong><p class="muted">'+r.error.message+'</p></div>';return}
  const m=r.data;
- if(!m){box.innerHTML='<div class="grow"><strong>No test payment method saved</strong><p class="muted">Add a sample method below to use test checkout.</p></div>';return}
+ if(!m){box.innerHTML='<div class="grow"><strong>No test payment method saved</strong><p class="muted">Add a sample method below to use test checkout.</p></div>';$("saveTestMethod").textContent="Save test payment method";return}
+ $("testHolder").value=m.holder_name||"";
+ $("testBrand").value=m.brand||"VISA";
+ $("testLast4").value=m.last4||"";
+ $("saveTestMethod").textContent="Update saved test method";
  box.innerHTML='<div class="card-icon">TEST</div><div class="grow"><strong>'+String(m.brand).replace(/[&<>"]/g,'')+' •••• '+String(m.last4).replace(/[^0-9]/g,'')+'</strong><p class="muted">'+String(m.holder_name).replace(/[&<>"]/g,'')+'</p></div><button class="secondary" id="removeTestMethod" type="button">Remove</button>';
  $("removeTestMethod").onclick=async()=>{const b=$("removeTestMethod");b.disabled=true;b.textContent="Removing…";const d=await db.from("buyer_test_payment_methods").delete().eq("id",m.id);if(d.error){b.disabled=false;b.textContent="Remove";$("testPaymentMessage").textContent="Could not remove: "+d.error.message;return}await loadBuyerTestMethod();$("testPaymentMessage").textContent="Test method removed."};
 }
@@ -85,12 +89,17 @@ $("testPaymentForm").onsubmit=async e=>{
  const holder=$("testHolder").value.trim(),brand=$("testBrand").value,last4=$("testLast4").value.trim();
  if(!holder||!/^[0-9]{4}$/.test(last4)){$("testPaymentMessage").textContent="Enter a name and exactly four sample digits.";return}
  const b=$("saveTestMethod");b.disabled=true;b.textContent="Saving…";
- const old=await db.from("buyer_test_payment_methods").delete().eq("user_id",currentUser.id);
- if(old.error){b.disabled=false;b.textContent="Save test payment method";$("testPaymentMessage").textContent="Could not update method: "+old.error.message;return}
- const saved=await db.from("buyer_test_payment_methods").insert({user_id:currentUser.id,holder_name:holder,brand,last4});
- b.disabled=false;b.textContent="Save test payment method";
+ const existing=await db.from("buyer_test_payment_methods").select("id").eq("user_id",currentUser.id).limit(1).maybeSingle();
+ if(existing.error){b.disabled=false;b.textContent="Save test payment method";$("testPaymentMessage").textContent="Could not check saved method: "+existing.error.message;return}
+ let saved;
+ if(existing.data){
+  saved=await db.from("buyer_test_payment_methods").update({holder_name:holder,brand,last4}).eq("id",existing.data.id).eq("user_id",currentUser.id);
+ }else{
+  saved=await db.from("buyer_test_payment_methods").insert({user_id:currentUser.id,holder_name:holder,brand,last4});
+ }
+ b.disabled=false;b.textContent=existing.data?"Update saved test method":"Save test payment method";
  if(saved.error){$("testPaymentMessage").textContent="Could not save: "+saved.error.message;return}
- $("testPaymentForm").reset();$("testPaymentMessage").textContent="Test payment method saved.";
+ $("testPaymentMessage").textContent=existing.data?"Saved test payment method updated.":"Test payment method saved.";
  await loadBuyerTestMethod();
 };
 $("accountCheckout").onclick=async e=>{
