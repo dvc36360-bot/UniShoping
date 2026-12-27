@@ -34,67 +34,74 @@ begin
   end loop;
 end $$;
 
--- Buyers can receive live updates for their own order and order items.
+-- Use narrowly scoped SECURITY DEFINER checks to avoid recursive RLS joins
+-- between orders and order_items. These functions only return a yes/no result.
+create or replace function public.realtime_is_buyer_order(p_order_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.orders o
+    where o.id = p_order_id
+      and o.customer_id = (select auth.uid())
+  );
+$$;
+
+create or replace function public.realtime_is_seller_order(p_order_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1
+    from public.order_items oi
+    join public.products p on p.id = oi.product_id
+    join public.businesses b on b.id = p.business_id
+    where oi.order_id = p_order_id
+      and b.owner_id = (select auth.uid())
+  );
+$$;
+
+revoke all on function public.realtime_is_buyer_order(uuid) from public, anon;
+revoke all on function public.realtime_is_seller_order(uuid) from public, anon;
+grant execute on function public.realtime_is_buyer_order(uuid) to authenticated;
+grant execute on function public.realtime_is_seller_order(uuid) to authenticated;
+
+-- Buyers and assigned sellers receive only their own order events.
 alter table public.orders enable row level security;
 drop policy if exists "Buyer realtime reads own orders" on public.orders;
 create policy "Buyer realtime reads own orders"
 on public.orders for select to authenticated
-using (customer_id = (select auth.uid()));
+using (public.realtime_is_buyer_order(id));
+
+drop policy if exists "Seller realtime reads own orders" on public.orders;
+create policy "Seller realtime reads own orders"
+on public.orders for select to authenticated
+using (public.realtime_is_seller_order(id));
 
 alter table public.order_items enable row level security;
 drop policy if exists "Buyer realtime reads own order items" on public.order_items;
 create policy "Buyer realtime reads own order items"
 on public.order_items for select to authenticated
-using (
-  exists (
-    select 1 from public.orders o
-    where o.id = order_items.order_id
-      and o.customer_id = (select auth.uid())
-  )
-);
-
--- Sellers can receive updates only for orders containing their own products.
-drop policy if exists "Seller realtime reads own orders" on public.orders;
-create policy "Seller realtime reads own orders"
-on public.orders for select to authenticated
-using (
-  exists (
-    select 1
-    from public.order_items oi
-    join public.products p on p.id = oi.product_id
-    join public.businesses b on b.id = p.business_id
-    where oi.order_id = orders.id
-      and b.owner_id = (select auth.uid())
-  )
-);
+using (public.realtime_is_buyer_order(order_id));
 
 drop policy if exists "Seller realtime reads own order items" on public.order_items;
 create policy "Seller realtime reads own order items"
 on public.order_items for select to authenticated
-using (
-  exists (
-    select 1
-    from public.businesses b
-    where b.owner_id = (select auth.uid())
-      and b.id = (
-        select p.business_id from public.products p
-        where p.id = order_items.product_id
-      )
-  )
-);
+using (public.realtime_is_seller_order(order_id));
 
 -- Buyers receive a live event when a seller views their order.
 alter table public.seller_order_views enable row level security;
+grant select on public.seller_order_views to authenticated;
 drop policy if exists "Buyer realtime reads own seller order views" on public.seller_order_views;
 create policy "Buyer realtime reads own seller order views"
 on public.seller_order_views for select to authenticated
-using (
-  exists (
-    select 1 from public.orders o
-    where o.id = seller_order_views.order_id
-      and o.customer_id = (select auth.uid())
-  )
-);
+using (public.realtime_is_buyer_order(order_id));
 
 -- Admin realtime access is limited to accounts recognised by the existing is_admin() check.
 grant select on public.businesses, public.products, public.orders,
