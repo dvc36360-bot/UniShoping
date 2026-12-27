@@ -72,6 +72,10 @@ revoke all on function public.realtime_is_seller_order(uuid) from public, anon;
 grant execute on function public.realtime_is_buyer_order(uuid) to authenticated;
 grant execute on function public.realtime_is_seller_order(uuid) to authenticated;
 
+grant select on public.businesses, public.products, public.orders,
+  public.order_items, public.notifications, public.seller_order_views,
+  public.order_delivery_addresses, public.marketplace_terms_acceptances to authenticated;
+
 -- Buyers and assigned sellers receive only their own order events.
 alter table public.orders enable row level security;
 drop policy if exists "Buyer realtime reads own orders" on public.orders;
