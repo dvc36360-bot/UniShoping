@@ -75,7 +75,7 @@ body{background:var(--cream)!important;color:var(--ink)}
 .tag.active,.nav a.active,.bottom button.active{background:var(--cyan,#0EB1D2)!important;color:#07373E!important}
 input:focus,textarea:focus,select:focus{border-color:#0EB1D2!important;box-shadow:0 0 0 3px rgba(14,177,210,.14)!important}
 
-</style></head><body><header class="top"><a class="brand" href="home.html"><img class="brand-logo" src="assets/customer-logo.png" alt="UniShoping logo">Uni<b>Shoping</b></a><a class="profile" id="headerProfile" href="account.html" aria-label="My account">👤</a></header><main><p class="eyebrow">YOUR SHOPPING BAG</p><h1>Cart / Checkout</h1><p class="muted">Review your products and checkout on this page.</p><div id="items"><div class="empty">Loading cart…</div></div><div id="checkout" class="panel hidden"><div class="sumline"><span>Products subtotal</span><strong id="subtotal">R0.00</strong></div><div class="notice">Delivery fees are set by each business and are not included in the online product payment. If delivery is selected, pay the agreed delivery fee directly to the person delivering your order when it arrives.</div><h2>Checkout</h2><p class="muted">Place your order now. Online payment is not enabled yet; payment must be arranged directly with the seller.</p><button class="btn full" type="button" id="pay">Place order</button><p class="small">No online payment will be taken. Your order will be marked Unpaid.</p></div></main><nav class="nav"><a class="" href="home.html"><span>⌂</span>Home</a><a class="" href="orders.html"><span>▤</span>Orders</a><a class="" href="account.html"><span>◉</span>Account</a><a class="active" href="cart.html"><span>🛒</span>Cart</a><a class="" href="notifications.html"><span>♧</span>Notifications</a></nav><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+</style></head><body><header class="top"><a class="brand" href="home.html"><img class="brand-logo" src="assets/customer-logo.png" alt="UniShoping logo">Uni<b>Shoping</b></a><a class="profile" id="headerProfile" href="account.html" aria-label="My account">👤</a></header><main><p class="eyebrow">YOUR SHOPPING BAG</p><h1>Cart / Checkout</h1><p class="muted">Review your products and checkout on this page.</p><div id="items"><div class="empty">Loading cart…</div></div><div id="checkout" class="panel hidden"><div class="sumline"><span>Products subtotal</span><strong id="subtotal">R0.00</strong></div><div class="notice">Delivery fees are set by each business and are not included in the online product payment. If delivery is selected, pay the agreed delivery fee directly to the person delivering your order when it arrives.</div><h2>Checkout</h2><p class="muted">Checkout sends your order directly to the seller. Online payments will be added later.</p><button class="btn full" type="button" id="pay">Checkout</button><p class="small">No bank details or payment are needed at checkout.</p></div></main><nav class="nav"><a class="" href="home.html"><span>⌂</span>Home</a><a class="" href="orders.html"><span>▤</span>Orders</a><a class="" href="account.html"><span>◉</span>Account</a><a class="active" href="cart.html"><span>🛒</span>Cart</a><a class="" href="notifications.html"><span>♧</span>Notifications</a></nav><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://puzztwyxohsihydgklym.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oJZbEHtcsey2cK7ZdNWwhQ_yhO17Btm";
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -105,7 +105,7 @@ async function placeOrder(){
  const cart=readCart();
  if(!cart.length){toast("Your cart is empty.");return}
  if(cart.some(p=>p.available===false)){toast("Remove unavailable products before checkout.");return}
- button.disabled=true;button.textContent="Placing order…";
+ button.disabled=true;button.textContent="Sending order…";
  try{
   const items=cart.map(p=>({product_id:p.id,quantity:Number(p.qty)}));
   const result=await db.rpc("buyer_create_checkout_order",{p_items:items});
@@ -113,12 +113,12 @@ async function placeOrder(){
   writeCart([]);
   $("items").innerHTML='<div class="empty">Your order has been placed successfully.</div>';
   $("checkout").classList.add("hidden");
-  alert("Order placed successfully! Your order number is #"+String(result.data).slice(0,8)+". Payment status: UNPAID. Please arrange payment directly with the seller.");
+  alert("Checkout successful! Your order #"+String(result.data).slice(0,8)+" has been sent to the seller.");
   location.href="orders.html";
  }catch(error){
   console.error("Checkout failed:",error);
   alert(error.message||"Could not place your order. Please try again.");
-  button.disabled=false;button.textContent="Place order";
+  button.disabled=false;button.textContent="Checkout";
  }
 }
 $("pay").addEventListener("click",placeOrder);
