@@ -107,35 +107,35 @@ create policy "Buyer realtime reads own seller order views"
 on public.seller_order_views for select to authenticated
 using (public.realtime_is_buyer_order(order_id));
 
--- Admin realtime access is limited to accounts recognised by the existing is_admin() check.
+-- Admin realtime access is limited to accounts recognised by the existing private.is_platform_admin() check.
 grant select on public.businesses, public.products, public.orders,
   public.order_items, public.marketplace_terms_acceptances to authenticated;
 
 drop policy if exists "Admin realtime reads businesses" on public.businesses;
 create policy "Admin realtime reads businesses"
 on public.businesses for select to authenticated
-using ((select public.is_admin()));
+using ((select private.is_platform_admin()));
 
 drop policy if exists "Admin realtime reads products" on public.products;
 create policy "Admin realtime reads products"
 on public.products for select to authenticated
-using ((select public.is_admin()));
+using ((select private.is_platform_admin()));
 
 drop policy if exists "Admin realtime reads orders" on public.orders;
 create policy "Admin realtime reads orders"
 on public.orders for select to authenticated
-using ((select public.is_admin()));
+using ((select private.is_platform_admin()));
 
 drop policy if exists "Admin realtime reads order items" on public.order_items;
 create policy "Admin realtime reads order items"
 on public.order_items for select to authenticated
-using ((select public.is_admin()));
+using ((select private.is_platform_admin()));
 
 alter table public.marketplace_terms_acceptances enable row level security;
 grant select on public.marketplace_terms_acceptances to authenticated;
 drop policy if exists "Admin realtime reads terms acceptances" on public.marketplace_terms_acceptances;
 create policy "Admin realtime reads terms acceptances"
 on public.marketplace_terms_acceptances for select to authenticated
-using ((select public.is_admin()));
+using ((select private.is_platform_admin()));
 
 commit;
