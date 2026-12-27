@@ -76,7 +76,7 @@ body{background:var(--cream)!important;color:var(--ink)}
 input:focus,textarea:focus,select:focus{border-color:#0EB1D2!important;box-shadow:0 0 0 3px rgba(14,177,210,.14)!important}
 
 </style></head><body><header class="top"><a class="brand" href="home.html"><img class="brand-logo" src="assets/customer-logo.png" alt="UniShoping logo">Uni<b>Shoping</b></a><a class="profile" id="headerProfile" href="account.html" aria-label="My account">👤</a></header><main><p class="eyebrow">YOUR SHOPPING BAG</p><h1>Cart / Checkout</h1><p class="muted">Review your products and checkout on this page.</p><div id="items"><div class="empty">Loading cart…</div></div><div id="checkout" class="panel hidden"><div class="sumline"><span>Products subtotal</span><strong id="subtotal">R0.00</strong></div><div class="notice">Delivery fees are set by each business and are not included in the online product payment. If delivery is selected, pay the agreed delivery fee directly to the person delivering your order when it arrives.</div><h2>Checkout details</h2><form id="checkoutForm" class="form"><label>Full name<input id="name" required></label><label>Email address<input id="email" type="email" required></label><label>Phone number<input id="phone" type="tel" required></label><label>Delivery or collection instructions<textarea id="notes" rows="3" placeholder="Add a delivery address or collection instructions"></textarea></label><button class="btn full" type="button" id="pay">Checkout</button>
-<p id="testPaymentStatus" class="small" aria-live="polite"></p></form><div class="notice">TEST CHECKOUT: This creates a clearly marked test order only. It does not charge a card, reserve stock, or send a paid order to sellers. Real card payments will require a secure payment provider.</div></div></main><nav class="nav"><a class="" href="home.html"><span>⌂</span>Home</a><a class="" href="orders.html"><span>▤</span>Orders</a><a class="" href="account.html"><span>◉</span>Account</a><a class="active" href="cart.html"><span>🛒</span>Cart</a><a class="" href="notifications.html"><span>♧</span>Notifications</a></nav><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<p id="testPaymentStatus" class="small" aria-live="polite"></p></form><div class="notice">TEST CHECKOUT: Sandbox checkout lets you test the checkout flow. It does not charge a card, reserve stock, or send a paid order to sellers. Real card payments will require a secure payment provider.</div></div></main><nav class="nav"><a class="" href="home.html"><span>⌂</span>Home</a><a class="" href="orders.html"><span>▤</span>Orders</a><a class="" href="account.html"><span>◉</span>Account</a><a class="active" href="cart.html"><span>🛒</span>Cart</a><a class="" href="notifications.html"><span>♧</span>Notifications</a></nav><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://puzztwyxohsihydgklym.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oJZbEHtcsey2cK7ZdNWwhQ_yhO17Btm";
 const db=window.supabase?.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -102,9 +102,9 @@ async function loadTestPaymentMethod(){
  if(r.error){$("testPaymentStatus").textContent="Could not load payment method.";return}
  savedTestMethod=r.data||null;
  $("testPaymentStatus").textContent=savedTestMethod
-  ? "Saved TEST method: "+savedTestMethod.brand+" ending "+savedTestMethod.last4
+  ? "Saved payment method: "+savedTestMethod.brand+" ending "+savedTestMethod.last4
   : "No test payment method saved yet.";
- $("pay").textContent=savedTestMethod?"Create TEST order":"Add payment method in Settings";
+ $("pay").textContent=savedTestMethod?"Checkout":"Add payment method in Settings";
 
 }
 $("pay").onclick=async()=>{
@@ -112,14 +112,14 @@ $("pay").onclick=async()=>{
  const cart=readCart();
  if(!cart.length){toast("Your cart is empty.");return}
  if(cart.some(p=>p.available===false)){toast("Remove unavailable products before checkout.");return}
- const button=$("pay");button.disabled=true;button.textContent="Creating test order…";
+ const button=$("pay");button.disabled=true;button.textContent="Processing checkout…";
  const payload=cart.map(p=>({product_id:p.id,quantity:Number(p.qty)}));
  const r=await db.rpc("buyer_create_test_order",{p_payment_method_id:savedTestMethod.id,p_items:payload});
- button.disabled=false;button.textContent="Create TEST order";
+ button.disabled=false;button.textContent="Checkout";
  if(r.error){toast(r.error.message||"Could not create test order.");return}
  localStorage.removeItem("unishoping_cart");
- $("testPaymentStatus").textContent="TEST ORDER CREATED — #"+String(r.data).slice(0,8)+". No payment was taken and stock was not changed.";
- $("items").innerHTML='<div class="empty"><strong>Test order created!</strong><p>Order #'+safe(String(r.data).slice(0,8))+'</p><p>This was a test only. No card was charged and stock was not deducted.</p><a class="btn" href="orders.html">View orders</a></div>';
+ $("testPaymentStatus").textContent="CHECKOUT COMPLETE — #"+String(r.data).slice(0,8)+". No payment was taken and stock was not changed.";
+ $("items").innerHTML='<div class="empty"><strong>Checkout complete!</strong><p>Order #'+safe(String(r.data).slice(0,8))+'</p><p>Sandbox checkout completed. No real payment was taken and stock was not deducted.</p><a class="btn" href="orders.html">View orders</a></div>';
  $("checkout").classList.add("hidden");
 };
 
