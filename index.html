@@ -63,6 +63,18 @@ body{background:var(--us-bg)!important;color:var(--us-deep)!important}
 .fulfil,.detail-pill,.notice{background:#e6f3f0!important;color:#315b59!important;border-color:#cfe5df!important}
 .toast{background:var(--us-deep)!important}
 
+
+/* UniShoping shared teal palette */
+:root{--deep:#2B4141;--orange:#0EB1D2;--orange2:#34E4EA;--green:#2B4141;--green2:#8AB9B5;--cream:#F7F5EF;--paper:#FFFEFB;--ink:#30312D;--muted:#77786F;--line:#DDD8CC;--shadow:0 10px 28px rgba(43,65,65,.07)}
+body{background:var(--cream)!important;color:var(--ink)}
+.top,.panel,.card,.product,.business,.order-card,.stat{background:var(--paper)!important;border-color:var(--line)!important}
+.hero{background:linear-gradient(120deg,#EAE6DC,#FFFEFB 65%,#DCEBE8)!important;border-color:#DDD8CC!important}
+.eyebrow,.brand b,.orange{color:var(--deep)!important}
+.btn,.btn.primary,.button,.submit,.tabs button.active{background:var(--deep)!important;color:#fff!important}
+.btn.secondary,.secondary,.filter,.tag{border-color:#8AB9B5!important;background:#EAE6DC!important;color:var(--deep)!important}
+.tag.active,.nav a.active,.bottom button.active{background:var(--cyan,#0EB1D2)!important;color:#07373E!important}
+input:focus,textarea:focus,select:focus{border-color:#0EB1D2!important;box-shadow:0 0 0 3px rgba(14,177,210,.14)!important}
+
 </style></head><body><header class="top"><a class="brand" href="home.html"><img class="brand-logo" src="assets/customer-logo.png" alt="UniShoping logo">Uni<b>Shoping</b></a><a class="profile" id="headerProfile" href="account.html" aria-label="My account">👤</a></header><main><section style="max-width:460px;margin:5vh auto"><p class="eyebrow">WELCOME TO UNISHOPING</p><h1 id="heading">Sign in to shop</h1><p class="muted">Discover products from businesses in one place.</p><div class="panel"><div class="tabs"><button id="loginTab" class="active">Login</button><button id="registerTab">Register</button></div><form id="authForm" class="form"><label id="nameWrap" class="hidden">Full name<input id="fullName" autocomplete="name"></label><label>Email address<input id="email" type="email" required autocomplete="email"></label><label>Password<input id="password" type="password" minlength="6" required autocomplete="current-password"></label><button class="btn full" id="submit">Login</button><p class="muted" id="message" aria-live="polite"></p></form></div><p class="small">Your account is used to manage your shopping and order updates.</p></section></main><div id="toast" class="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const SUPABASE_URL="https://puzztwyxohsihydgklym.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_oJZbEHtcsey2cK7ZdNWwhQ_yhO17Btm";
