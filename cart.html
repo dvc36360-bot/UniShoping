@@ -121,6 +121,7 @@ async function placeOrder(){
  const button=$("pay");if(button.disabled)return;const cart=readCart();
  if(!cart.length){toast("Your cart is empty.");return}if(cart.some(p=>p.available===false)){toast("Remove unavailable products before checkout.");return}
  const groups=cartBusinessGroups();for(const id of Object.keys(groups)){const options=allowedFulfilment(groups[id]);if(!options.length||!options.includes(fulfilmentChoices[id])){toast("Choose Delivery or Collection for every business.");return}if(fulfilmentChoices[id]==="Delivery"&&!deliveryAddresses[id]){openAddressModal(id,"Collection");return}}
+ const needsDelivery=Object.keys(groups).some(id=>fulfilmentChoices[id]==="Delivery");if(needsDelivery){const check=await db.from("order_delivery_addresses").select("order_id").limit(1);if(check.error){toast("Delivery address setup is not active yet. Please try again later.");return}}
  button.disabled=true;button.textContent="Sending order…";
  try{const items=cart.map(p=>({product_id:p.id,quantity:Number(p.qty),fulfilment_method:fulfilmentChoices[String(p.business_id)]}));const result=await db.rpc("buyer_create_checkout_order",{p_items:items});if(result.error)throw result.error;
  let addressSaveError=null;const addressRows=Object.keys(groups).filter(id=>fulfilmentChoices[id]==="Delivery").map(id=>({order_id:result.data,business_id:id,delivery_address:deliveryAddresses[id].address,delivery_instructions:deliveryAddresses[id].instructions||null}));
