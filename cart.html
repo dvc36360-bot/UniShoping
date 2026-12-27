@@ -105,7 +105,7 @@ async function loadTestPaymentMethod(){
   ? "Saved TEST method: "+savedTestMethod.brand+" ending "+savedTestMethod.last4
   : "No test payment method saved yet.";
  $("pay").textContent=savedTestMethod?"Create TEST order":"Add payment method in Settings";
- $("testPaymentPanel").classList.toggle("hidden",!!savedTestMethod);
+
 }
 $("pay").onclick=async()=>{
  if(!savedTestMethod){location.href="account.html#payment-settings";return}
