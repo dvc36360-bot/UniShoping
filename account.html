@@ -26,6 +26,18 @@ body{background:var(--us-bg)!important;color:var(--us-deep)!important}
 .fulfil,.detail-pill,.notice{background:#e6f3f0!important;color:#315b59!important;border-color:#cfe5df!important}
 .toast{background:var(--us-deep)!important}
 
+
+/* UniShoping shared teal palette */
+:root{--deep:#2B4141;--orange:#0EB1D2;--orange2:#34E4EA;--green:#2B4141;--green2:#8AB9B5;--cream:#F7F5EF;--paper:#FFFEFB;--ink:#30312D;--muted:#77786F;--line:#DDD8CC;--shadow:0 10px 28px rgba(43,65,65,.07)}
+body{background:var(--cream)!important;color:var(--ink)}
+.top,.panel,.card,.product,.business,.order-card,.stat{background:var(--paper)!important;border-color:var(--line)!important}
+.hero{background:linear-gradient(120deg,#EAE6DC,#FFFEFB 65%,#DCEBE8)!important;border-color:#DDD8CC!important}
+.eyebrow,.brand b,.orange{color:var(--deep)!important}
+.btn,.btn.primary,.button,.submit,.tabs button.active{background:var(--deep)!important;color:#fff!important}
+.btn.secondary,.secondary,.filter,.tag{border-color:#8AB9B5!important;background:#EAE6DC!important;color:var(--deep)!important}
+.tag.active,.nav a.active,.bottom button.active{background:var(--cyan,#0EB1D2)!important;color:#07373E!important}
+input:focus,textarea:focus,select:focus{border-color:#0EB1D2!important;box-shadow:0 0 0 3px rgba(14,177,210,.14)!important}
+
 </style></head><body><header class="top"><a class="brand" href="home.html"><img class="brand-logo" src="assets/customer-logo.png" alt="">Uni<b>Shoping</b></a><a class="profile" id="headerProfile" href="account.html">👤</a></header><main><p class="eyebrow">YOUR UNISHOPING</p><h1>My Account</h1><p class="muted">Manage your profile and shopping preferences.</p>
 <section class="panel profile-hero"><div class="avatar-wrap"><img id="avatar" class="avatar" src="assets/icon-192.png" alt="Profile picture"><button class="edit-avatar" id="chooseAvatar" aria-label="Edit profile picture">✎</button><input id="avatarFile" type="file" accept="image/png,image/jpeg,image/webp" class="hidden"></div><div class="user-meta"><strong id="displayName">Loading account…</strong><p class="muted" id="displayEmail"></p><p class="muted">UniShoping customer</p><button type="button" class="change-photo" id="changePhoto">📷 Change profile photo</button></div></section>
 <div class="account-grid"><section class="panel"><div class="section-title"><span class="section-icon">♙</span><div><h2>Personal details</h2><p class="muted" style="margin:0">Update your customer information.</p></div></div><form id="profileForm" class="form"><label>Full name<input id="fullName" required maxlength="100" autocomplete="name"></label><label>Phone number<input id="phone" type="tel" placeholder="+27…" autocomplete="tel"></label><button class="btn" id="saveProfile">Save changes</button><p class="muted" id="profileMessage" aria-live="polite"></p></form></section>
