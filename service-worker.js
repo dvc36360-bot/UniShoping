@@ -1,4 +1,4 @@
-const CACHE="unishoping-buyer-v15";
+const CACHE="unishoping-buyer-v16";
 const PREFIX="unishoping-buyer-";
 const FILES=["./","./index.html","./home.html","./orders.html","./account.html","./cart.html","./notifications.html","./manifest.json","./assets/icon-192.png","./assets/icon-512.png"];
 self.addEventListener("install",event=>{self.skipWaiting();event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)))});
